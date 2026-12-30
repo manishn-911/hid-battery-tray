@@ -1,0 +1,18 @@
+﻿{
+  "name": "Cosmic Byte Helios",
+  "notes": "Works over 2.4G dongle and wired USB; Bluetooth strips the vendor HID channel.",
+  "targets": [
+    { "vid": "0xA8A5", "pid": "0x2255", "mode": "2.4G" },
+    { "vid": "0xA8A4", "pid": "0x2255", "mode": "USB" }
+  ],
+  "usage_page": "0xFF01",
+  "usage": "0x0010",
+  "report_size": 64,
+  "prepend_zero_report_id": true,
+  "handshake_cmd": "0xED",
+  "battery_cmd": "0x30",
+  "reply_flag": "0xAA",
+  "percent_offset": 8,
+  "charging_offset": 9,
+  "poll_seconds": 30
+}
