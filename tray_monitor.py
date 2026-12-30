@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 import sys
 import threading
@@ -7,6 +7,16 @@ from pathlib import Path
 import hid
 from PIL import Image, ImageDraw
 import pystray
+
+CACHE_FILE = Path(__file__).with_name(".last_battery.json")
+def _pct_label(pct, charging, mode):
+    data = json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else {}
+    if charging and pct == 100:
+        last = data.get("pct")
+        return (f"{last}%?" if last is not None else "CHG"), True, mode
+    if not charging:
+        CACHE_FILE.write_text(json.dumps({"pct": pct, "mode": mode}), encoding="utf-8")
+    return f"{pct}%", charging, mode
 
 def parse_hex(val):
     return int(val, 16) if isinstance(val, str) else int(val)
@@ -74,7 +84,7 @@ def read_battery(cfg: dict, debug: bool = False):
                 pct = resp[pct_idx]
                 charging = bool(resp[chg_idx]) if chg_idx is not None and len(resp) > chg_idx else False
                 if 0 <= pct <= 100:
-                    return f"{pct}%", charging, mode
+                    return _pct_label(pct, charging, mode)
         return "SYNC", False, mode
     except Exception as exc:
         if debug:
@@ -97,7 +107,7 @@ def main():
         list_hid_devices()
         return
 
-    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
     poll = int(cfg.get("poll_seconds", 30))
     name = cfg.get("name", "Mouse")
     label, charging, mode = read_battery(cfg, args.debug)
@@ -125,3 +135,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
